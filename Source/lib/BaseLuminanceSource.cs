@@ -69,8 +69,16 @@ namespace ZXing
         protected BaseLuminanceSource(byte[] luminanceArray, int width, int height)
            : base(width, height)
         {
-            luminances = new byte[width * height];
-            Buffer.BlockCopy(luminanceArray, 0, luminances, 0, width * height);
+            if (luminanceArray == null)
+                throw new ArgumentNullException(nameof(luminanceArray));
+
+            var size = width * height;
+            if (luminanceArray.Length < size) {
+                throw new ArgumentException("luminance array length is less than width * height");
+            }
+
+            luminances = new byte[size];
+            Buffer.BlockCopy(luminanceArray, 0, luminances, 0, size);
         }
 
         /// <summary>
@@ -157,8 +165,8 @@ namespace ZXing
         /// Returns a new object with cropped image data. Implementations may keep a reference to the
         /// original data rather than a copy. Only callable if CropSupported is true.
         /// </summary>
-        /// <param name="left">The left coordinate, 0 &lt;= left &lt; Width.</param>
-        /// <param name="top">The top coordinate, 0 &lt;= top &lt;= Height.</param>
+        /// <param name="left">The left coordinate, which must be in [0, Width)</param>
+        /// <param name="top">The top coordinate, which must be in [0, Height)</param>
         /// <param name="width">The width of the rectangle to crop.</param>
         /// <param name="height">The height of the rectangle to crop.</param>
         /// <returns>
